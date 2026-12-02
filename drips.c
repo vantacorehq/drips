@@ -1,5 +1,7 @@
 #include "drips.h"
 
+#include <stddef.h>
+
 enum { DRIP_NS = 1000000000ull };
 
 int drip_init(drip *bucket, uint64_t rate_per_sec, uint64_t burst, uint64_t now_ns) {
