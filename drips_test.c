@@ -47,6 +47,18 @@ int main(void) {
     expect(drip_take(&bucket, t0 + 1, 0) == 0, "one nanosecond of a 1e9/s rate");
     expect(drip_tokens(&bucket) == 1, "one nanosecond mints one token");
 
+    expect(drip_init(NULL, 1, 1, t0) == -1, "null init is rejected");
+    expect(drip_init(&bucket, 0, 1, t0) == -1, "zero rate is rejected");
+    expect(drip_init(&bucket, 1, 0, t0) == -1, "zero burst is rejected");
+    expect(drip_take(NULL, t0, 1) == -1, "null bucket take is rejected");
+    expect(drip_tokens(NULL) == 0, "null bucket reports zero tokens");
+
+    expect(drip_init(&bucket, UINT64_MAX, UINT64_MAX, t0) == 0,
+           "maximum rate and burst initialize");
+    expect(drip_take(&bucket, t0, UINT64_MAX) == 0, "drain maximum bucket");
+    expect(drip_take(&bucket, t0 + 1, 0) == 0, "fractional refill avoids overflow");
+    expect(drip_tokens(&bucket) > 0, "large rate produces fractional refill");
+
     printf("drips: %d checks passed\n", checks);
     return 0;
 }
