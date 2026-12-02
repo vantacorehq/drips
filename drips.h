@@ -15,7 +15,8 @@ typedef struct drip {
 
 /* Starts full: burst tokens are available at now_ns.
    rate_per_sec and burst must be greater than zero. */
-void drip_init(drip *bucket, uint64_t rate_per_sec, uint64_t burst, uint64_t now_ns);
+/* Returns 0 on success, -1 for a null bucket or zero rate/burst. */
+int drip_init(drip *bucket, uint64_t rate_per_sec, uint64_t burst, uint64_t now_ns);
 
 /* Refill up to now_ns, then take n tokens.
    Returns 0 when the tokens were taken, -1 when they were not.
