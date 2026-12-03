@@ -11,6 +11,7 @@ typedef struct drip {
     uint64_t rate;     /* tokens added per second */
     uint64_t burst;    /* maximum tokens held */
     uint64_t last_ns;
+    uint64_t fractional; /* fractional token numerator, modulo 1e9 */
 } drip;
 
 /* Starts full: burst tokens are available at now_ns.
