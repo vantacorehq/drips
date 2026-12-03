@@ -16,13 +16,6 @@ int drip_init(drip *bucket, uint64_t rate_per_sec, uint64_t burst, uint64_t now_
     return 0;
 }
 
-static uint64_t add_capped(uint64_t have, uint64_t add, uint64_t cap) {
-    if (add >= cap || have >= cap - add) {
-        return cap;
-    }
-    return have + add;
-}
-
 static void refill(drip *bucket, uint64_t now_ns) {
     uint64_t elapsed;
     uint64_t whole;
