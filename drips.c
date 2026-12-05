@@ -60,7 +60,11 @@ static void refill(drip *bucket, uint64_t now_ns) {
     rate_remainder = bucket->rate % DRIP_NS;
 
     /* Carry the sub-token numerator so frequent calls cannot discard time. */
-    fractional_add = fraction_ns * rate_whole;
+    if (rate_whole != 0 && fraction_ns > UINT64_MAX / rate_whole) {
+        fractional_add = UINT64_MAX;
+    } else {
+        fractional_add = fraction_ns * rate_whole;
+    }
     fractional_product = fraction_ns * rate_remainder + bucket->fractional;
     if (fractional_add > UINT64_MAX - fractional_product / DRIP_NS) {
         fractional_add = UINT64_MAX;
