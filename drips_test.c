@@ -78,6 +78,13 @@ int main(void) {
     expect(drip_take(&bucket, t0 + 1, 0) == 0, "fractional refill avoids overflow");
     expect(drip_tokens(&bucket) > 0, "large rate produces fractional refill");
 
-    printf("drips: %d checks passed\n", checks);
+    drip_init(&bucket, UINT64_MAX, UINT64_MAX, t0);
+    expect(drip_take(&bucket, t0, UINT64_MAX) == 0, "drain maximum-rate bucket");
+    expect(drip_take(&bucket, t0 + 999999999ull, 0) == 0,
+           "near-one-second fractional refill saturates safely");
+    expect(drip_tokens(&bucket) == UINT64_MAX,
+           "overflowing fractional product is capped at burst");
+
+    printf("drips: %d checks passed\\n", checks);
     return 0;
 }
